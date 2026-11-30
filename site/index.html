@@ -483,9 +483,9 @@
   .modecard span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35;}
   .modecard.rec{border-color:var(--gold);box-shadow:0 0 18px rgba(245,197,66,.25);}
   .modecard .rec-tag{position:absolute;top:-9px;right:12px;background:var(--gold);color:#1a1400;font-size:10px;font-weight:900;letter-spacing:.5px;padding:3px 8px;border-radius:6px;text-transform:uppercase;}
-  /* Two doors: the simplified entry (event-first vs everyday) */
+  /* Four direct entry choices: events, Inglewood Dollars, parking, reservations. */
   .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
-  .doorcard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 12px;cursor:pointer;color:var(--txt);font:inherit;min-height:176px;transition:transform .12s ease,border-color .2s,box-shadow .2s;}
+  .doorcard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 10px;cursor:pointer;color:var(--txt);font:inherit;min-height:146px;transition:transform .12s ease,border-color .2s,box-shadow .2s;}
   .doorcard:active{transform:scale(.97);}
   .doorcard .dc-ic{line-height:1;}
   .doorcard .dc-ic svg{width:34px;height:34px;display:block;}
@@ -495,6 +495,10 @@
   .door-event .dc-ic{color:var(--gold);filter:drop-shadow(0 0 10px rgba(245,197,66,.5));}
   .door-explore{border-color:rgba(255,46,126,.45);box-shadow:0 10px 26px rgba(255,46,126,.14);}
   .door-explore .dc-ic{color:var(--pink);filter:drop-shadow(0 0 10px rgba(255,46,126,.45));}
+  .door-dollars{border-color:rgba(85,224,138,.48);box-shadow:0 10px 26px rgba(85,224,138,.10);}
+  .door-dollars .dc-ic{color:var(--green);font-size:34px;font-weight:900;}
+  .door-parking{border-color:rgba(18,115,255,.55);box-shadow:0 10px 26px rgba(18,115,255,.12);}
+  .door-parking .dc-ic{color:#65a8ff;font-size:34px;font-weight:900;}
   .ob-search{margin-top:14px;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);}
   .ob-search input{flex:1;border:none;background:transparent;color:var(--txt);font-size:14px;outline:none;}
   .ob-evttl{font-family:'Barlow Condensed';font-weight:800;font-size:12px;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase;margin:18px 2px 8px;text-align:left;}
@@ -693,9 +697,15 @@
   <!-- ONBOARDING -->
   <div class="onboard" id="onboard">
     <div class="ob-toplogo" role="img" aria-label="Do Inglewood"></div>
-    <div class="ob-slide on" data-ob="0">
-      <h2>What brings you <span class="g">here</span> today?</h2>
-      <p id="ob-tonight">Two ways in — pick one, switch anytime.</p>
+    <div class="ob-slide on" id="ob-welcome">
+      <div class="ob-ic">&#10024;</div>
+      <h2>Welcome to <span class="g">Do Inglewood</span></h2>
+      <p>Stay. Park. Eat. Play. Discover real events, local businesses, parking and reservations across Inglewood.</p>
+      <button class="btn btn-primary" style="width:100%;max-width:280px;margin-top:24px;padding:15px;font-size:16px" onclick="startEntry()">Get Started &#8594;</button>
+    </div>
+    <div class="ob-slide" id="ob-choices" data-ob="0">
+      <h2>What do you want to <span class="g">do</span>?</h2>
+      <p id="ob-tonight">Pick an option. You can switch anytime.</p>
       <div class="modepick" id="modepick"></div>
     </div>
   </div>
@@ -1195,6 +1205,17 @@ async function setLiveStatus(status){
   if(r&&r.error){ toast('Could not update: '+r.error.message); return; }
   toast(status?('Status set — customers see it now'):'Live status cleared');
 }
+// Publishes participation only. Redemption and minimum-spend rules stay unset
+// until the program owner approves the final terms.
+async function setInglewoodDollars(on){
+  if(!MY_BIZ) return;
+  MY_BIZ.inglewood_dollars_active=!!on;
+  renderOwner();
+  var r=await ownerWrite({inglewood_dollars_active:!!on,inglewood_dollars_updated_at:new Date().toISOString()});
+  if(r&&r.error){ MY_BIZ.inglewood_dollars_active=!on; renderOwner(); toast('Could not update: '+r.error.message); return; }
+  toast(on?'Now accepting $20 Inglewood Dollars':'$20 Inglewood Dollars turned off');
+  try{ await loadBusinesses(); buildHome(); }catch(e){}
+}
 async function sendMagicLink(){
   var email=gv('authEmail'); if(!email){ toast('Enter your email'); return; }
   var r=await SB.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.href.split('#')[0]}});
@@ -1248,6 +1269,8 @@ function renderOwner(){
     (pro
       ? gameDayToggle+'<label class="flbl">&#11088; Do Member deal <span style="color:var(--muted);font-weight:500">(discount for app members)</span></label><input id="ob_mdeal" class="finput" placeholder="e.g. 10% off for Do Members" value="'+String(b.mdeal||b.member_deal||'').replace(/"/g,'&quot;')+'">'
       : '<div class="mut" style="font-size:11.5px;margin:6px 0 2px">Upgrade to <b>Pro</b> to feature your deal in Today’s Deals + add a Member deal.</div><input id="ob_mdeal" type="hidden" value="'+String(b.mdeal||b.member_deal||'').replace(/"/g,'&quot;')+'">');
+  var dollarsBlock = '<div style="margin:16px 0;padding:13px;border:1px solid rgba(85,224,138,.45);border-radius:12px;background:rgba(85,224,138,.07)">'+
+    '<label class="pk-toggle"><input type="checkbox"'+(b.inglewood_dollars_active?' checked':'')+' onchange="setInglewoodDollars(this.checked)"><span><b>Accept $20 Inglewood Dollars</b><br><span style="font-size:11px;color:var(--muted)">Turn this on only while your business is participating. Customers see the change immediately.</span></span></label></div>';
   var menuBlock = paid
     ? '<div style="font-size:12px;color:var(--muted);margin:16px 0 6px">&#127860; Menu — show your best dishes</div>'+
       '<div id="ob_menu">'+menuRowsHTML(b.menu||[])+'</div>'+
@@ -1298,7 +1321,7 @@ function renderOwner(){
     fld('Phone','ob_phone',b.phone)+fld('Website','ob_web',b.website)+fld('Price ($, $$, $$$)','ob_price',b.price_level)+
     fld('Avg per person ($)','ob_cpp',b.avg_per_person)+
     '<label class="flbl">Description</label><textarea id="ob_desc" class="finput" rows="3">'+String(b.review_quote||'').replace(/</g,'&lt;')+'</textarea>'+
-    reservBlock+dealSlot+specialBlock+menuBlock+liveBlock+premiumBlock+
+    dollarsBlock+reservBlock+dealSlot+specialBlock+menuBlock+liveBlock+premiumBlock+
     '<button class="btn btn-primary" style="width:100%;margin-top:16px;padding:14px" onclick="saveMyBiz()">Save changes</button>'+
     planLadder+'<div id="owner-resv"></div>';
   catResvHint('ob_cat','ob_cat_hint');
@@ -1314,17 +1337,21 @@ async function saveMyBiz(){
   if(!MY_BIZ)return;
   // Basic listing (free tier included) is live.
   var upd={ name:gv('ob_name'), category:gv('ob_cat'), address:gv('ob_addr'), hours:gv('ob_hours'), phone:gv('ob_phone'), website:gv('ob_web'), price_level:gv('ob_price'), avg_per_person:(+gv('ob_cpp')||null), review_quote:gv('ob_desc') };
-  // Premium fields only exist / save when paid (Verified+).
-  if(ownerIsPaid()){
-    var provEl=document.getElementById('ob_prov');
-    upd.booking_url=gv('ob_book')||null;
-    upd.reservation_provider=(provEl&&provEl.value)||null;
-    upd.notify_email=gv('ob_notify')||null;
-    var sp=document.getElementById('ob_special'); if(sp) upd.special=(sp.value||'').trim()||null;
+  // Today's Deal is available to every claimed business.
+  var sp=document.getElementById('ob_special'); if(sp) upd.special=(sp.value||'').trim()||null;
+  // Pro fields.
+  if((MY_BIZ.tier||1)>=2){
     var md=document.getElementById('ob_mdeal'); if(md) upd.member_deal=(md.value||'').trim()||null;
     var gd=document.getElementById('ob_gameday'); if(gd && Object.prototype.hasOwnProperty.call(MY_BIZ,'game_day_special')) upd.game_day_special=!!gd.checked;
     var menu=[]; document.querySelectorAll('#ob_menu .menu-item').forEach(function(row){ var ne=row.querySelector('.menu-name'), pe=row.querySelector('.menu-price'); var n=(ne&&ne.value||'').trim(); if(n) menu.push({name:n, price:(pe&&pe.value||'').trim()}); });
     upd.menu = menu.length?menu:null;
+  }
+  // Reservation configuration is a Live-tier feature.
+  if((MY_BIZ.tier||1)>=3){
+    var provEl=document.getElementById('ob_prov');
+    upd.booking_url=gv('ob_book')||null;
+    upd.reservation_provider=(provEl&&provEl.value)||null;
+    upd.notify_email=gv('ob_notify')||null;
   }
   var r=await SB.from('di_businesses').update(upd).eq('id',MY_BIZ.id);
   if(r.error){ toast('Save failed: '+r.error.message); return; }
@@ -1710,6 +1737,7 @@ function dbToApp(r){
     q:r.review_quote, tier:r.tier||1, special:r.special||null, mdeal:r.member_deal||null,
     book:r.booking_url||null, prov:r.reservation_provider||null,
     featured:!!r.featured, gameDay:!!r.game_day_special,
+    dollars:!!r.inglewood_dollars_active,
     live:(r.live_status||null), liveDate:(r.live_status_date||null),
     claimed:!!r.claimed_by,
     inglewood:(r.is_inglewood===true||r.is_inglewood===false)?r.is_inglewood:null,
@@ -1924,7 +1952,7 @@ function notifyResv(id,event){
 // Only the columns the public app shows — never owner emails/phones, Stripe ids or drafts.
 // Until every migration is live some of these may not exist yet, so a "column does not
 // exist" error falls back to select('*') once instead of breaking the app.
-const BIZ_COLS='id,name,category,tags,address,phone,website,google_place_id,rating,rating_count,price_level,avg_per_person,hours,review_quote,tier,special,member_deal,booking_url,reservation_provider,featured,game_day_special,claimed_by,photo_url,photos,menu,latitude,longitude,is_active,approved,is_inglewood,live_status,live_status_date';
+const BIZ_COLS='id,name,category,tags,address,phone,website,google_place_id,rating,rating_count,price_level,avg_per_person,hours,review_quote,tier,special,member_deal,booking_url,reservation_provider,featured,game_day_special,inglewood_dollars_active,offers_parking,claimed_by,photo_url,photos,menu,latitude,longitude,is_active,approved,is_inglewood,live_status,live_status_date';
 var _bizCols=BIZ_COLS;
 function isMissingColumn(err){ return !!err && (err.code==='42703' || err.code==='PGRST204' || /column .* does not exist|schema cache/i.test(err.message||'')); }
 /* Duplicate listings (a curated copy + a Google copy of the same place, e.g.
@@ -2001,6 +2029,8 @@ var QUICK=['Food','Drinks','Coffee','Parking','Deals','Open Now'];
 var RX_COFFEE=/coffee|cafe|caf\u00e9|\btea\b|dessert|bakery|donut|boba|juice/;
 function matchFilter(p,f){
   if(f==="All")return true;
+  if(f==="$20 Inglewood Dollars")return !!p.dollars;
+  if(f==="Reservations")return isReservable(p);
   if(f==="Specials"||f==="Deals")return hasAnyDeal(p);
   if(f==="Drinks")return RX_NIGHT.test(bizText(p));
   if(f==="Coffee")return RX_COFFEE.test(bizText(p));
@@ -2244,6 +2274,14 @@ function paintExplore(list){
   var el=document.getElementById('explore-list');
   if(curFilter==='Parking'){ el.innerHTML=parkingPanelHTML()+list.slice(0,exploreLimit).map(exploreRow).join(''); return; }
   if(!list.length){
+    if(curFilter==='$20 Inglewood Dollars'){
+      el.innerHTML='<div class="ev-empty"><div class="big">$20</div>No businesses have turned on $20 Inglewood Dollars participation right now.<br><span style="font-size:12px;color:var(--muted)">Check back soon. Participation is controlled by each verified merchant.</span></div>';
+      return;
+    }
+    if(curFilter==='Reservations'){
+      el.innerHTML='<div class="ev-empty"><div class="big">&#128197;</div>No reservation-enabled businesses match this search right now.</div>';
+      return;
+    }
     // No exact match → still give them somewhere to go.
     el.innerHTML='<div class="fallback-head" style="margin:6px 20px 10px">No exact match — popular right now</div>'+popularSpots(null,12).map(exploreRow).join('');
     return;
@@ -2535,7 +2573,7 @@ function revealDeal(){ var e=document.getElementById('deal-reveal'); if(e)e.clas
 function statStrip(p){
   var cells=[];
   var nv=(Number.isFinite(p.lat)&&Number.isFinite(p.lng))?nearestVenue(p):null;
-  if(nv) cells.push(['&#128694; '+walkMins(nv.mi)+'<small style="font-size:11px">m</small>','To venues']);
+  if(nv) cells.push(['&#128694; ~'+walkMins(nv.mi)+'<small style="font-size:11px">m</small>','Est. to venues']);
   cells.push([(p.r!=null&&p.r!=='')?('&#9733; '+p.r):'New',(p.rc?((p.rc>999?(p.rc/1000).toFixed(1)+'k':p.rc)+' reviews'):'Rating')]);
   if(p.price) cells.push([xmlEsc(p.price),'Price']);
   var st=bizLive(p)||((openNow(p.hrs)||{}).open?'open':'closed');
@@ -3034,20 +3072,22 @@ function renderSaved(){
 /* ONBOARDING = the mode picker. Shown once, until a mode has been chosen
    (existing users see it once too, since modes are new). */
 try{ if(localStorage.getItem('di_mode')){ document.getElementById('onboard').style.display='none'; } }catch(e){}
+function startEntry(){
+  var w=document.getElementById('ob-welcome'), c=document.getElementById('ob-choices');
+  if(w) w.classList.remove('on'); if(c) c.classList.add('on');
+}
 function renderModePicker(){
   var el=document.getElementById('modepick'); if(!el) return;
   var evs=todaysAnchorEvents();
   var sub=document.getElementById('ob-tonight');
-  if(sub) sub.innerHTML=evs.length?('Tonight: <b style="color:var(--gold)">'+xmlEsc(evs[0].title)+'</b> at '+xmlEsc(evs[0].venue)+(evs[0].time?' · '+xmlEsc(evs[0].time):'')):'Two ways in — pick one, switch anytime.';
-  // Two doors: event-first (Game Day & Concert Deals) vs everyday (Explore & Save Today).
+  if(sub) sub.innerHTML=evs.length?('Tonight: <b style="color:var(--gold)">'+xmlEsc(evs[0].title)+'</b> at '+xmlEsc(evs[0].venue)+(evs[0].time?' · '+xmlEsc(evs[0].time):'')):'What do you want to do? You can switch anytime.';
+  // Four direct choices requested for the first screen.
   var doors='<div class="doors">'+
     '<button class="doorcard door-event" onclick="finishOnboard(\'event\')"><span class="dc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/><line x1="15" y1="6" x2="15" y2="18" stroke-dasharray="2 2"/></svg></span><b>Game Day &amp; Concert Deals</b><span class="dc-sub">Pick your event &#8594; nearby deals &#8594; reservations &#8594; ticket alerts</span></button>'+
-    '<button class="doorcard door-explore" onclick="finishOnboard(\'anytime\')"><span class="dc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><line x1="8" y1="9" x2="8" y2="21"/><path d="M16.5 3C15 3 14 5 14 7.5S15 12 16.5 12"/><line x1="16.5" y1="3" x2="16.5" y2="21"/></svg></span><b>Explore &amp; Save Today</b><span class="dc-sub">Restaurants &#8594; activities &#8594; local deals &#8594; book or explore</span></button>'+
+    '<button class="doorcard door-dollars" onclick="obOpenDollars()"><span class="dc-ic">$20</span><b>$20 Inglewood Dollars</b><span class="dc-sub">See businesses that have participation turned on now</span></button>'+
+    '<button class="doorcard door-parking" onclick="obOpenParking()"><span class="dc-ic"><span class="pbadge">P</span></span><b>Find Parking</b><span class="dc-sub">Live availability, prices, capacity &amp; verified routes</span></button>'+
+    '<button class="doorcard door-explore" onclick="obOpenReservations()"><span class="dc-ic">&#128197;</span><b>Reservations</b><span class="dc-sub">Book with the provider or request directly in the app</span></button>'+
     '</div>';
-  // Thin Event Day Parking bar — the #1 event-day pain, deliberately smaller than the two doors.
-  var parkbar='<button class="parkbar" onclick="obOpenParking()"><span class="pb-ic">P</span>'+
-    '<span class="pb-tx"><b>Parking</b><span>Available spots near venues &#183; or list yours</span></span>'+
-    '<span class="pb-ar">&#8594;</span></button>';
   var search='<form class="ob-search" onsubmit="return obSearchGo(event)">&#128269;<input id="obSearchInput" type="search" placeholder="Or search spots, food, events&#8230;" autocomplete="off"></form>';
   var evHtml='';
   if(evs.length){
@@ -3055,7 +3095,7 @@ function renderModePicker(){
       return '<button class="ob-evrow" onclick="obOpenEvent(\''+evEsc(e.id)+'\')"><span style="font-size:18px">'+evIcon(e)+'</span><span><span class="t">'+evEsc(e.title)+'</span><br><span class="m">'+evEsc(e.time||'')+' &#183; &#128205; '+evEsc(e.venue||'')+'</span></span></button>';
     }).join('')+'</div>';
   }
-  el.innerHTML=doors+parkbar+search+evHtml;
+  el.innerHTML=doors+search+evHtml;
 }
 function finishOnboard(mode){
   setMode(mode||'anytime',true);
@@ -3078,6 +3118,16 @@ function obOpenEvent(id){
   try{ localStorage.setItem('di_onboard_done','1'); }catch(e){}
   var o=document.getElementById('onboard'); if(o)o.style.display='none';
   openEvent(id);
+}
+function obOpenDollars(){
+  setMode('anytime',true); try{ localStorage.setItem('di_onboard_done','1'); }catch(e){}
+  var o=document.getElementById('onboard'); if(o)o.style.display='none';
+  filterTo('$20 Inglewood Dollars');
+}
+function obOpenReservations(){
+  setMode('anytime',true); try{ localStorage.setItem('di_onboard_done','1'); }catch(e){}
+  var o=document.getElementById('onboard'); if(o)o.style.display='none';
+  filterTo('Reservations');
 }
 
 /* HERO ROTATOR */
@@ -3229,7 +3279,7 @@ function nearestVenue(p){
 function venueChip(p){
   if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)) return '';
   var nv=nearestVenue(p); if(!nv) return '';
-  return '<span class="vchip">&#128694; '+walkMins(nv.mi)+'m</span>';
+  return '<span class="vchip">&#128694; ~'+walkMins(nv.mi)+'m est.</span>';
 }
 // Distance-to-venue line for a business detail page (walk · drive · miles to nearest venue).
 function venueDistLine(p){
@@ -3238,7 +3288,7 @@ function venueDistLine(p){
   // One consistent label — "the venues" — never a specific one. People may be headed
   // to the Forum, not the Dome, and two events can run at once; we don't chase it.
   return '<div class="ldrow"><span class="k">From venues</span><span class="v">'+
-    '&#128694; '+walkMins(nv.mi)+' min &#183; &#128663; '+driveMins(nv.mi)+' min &#183; '+
+    '&#128694; ~'+walkMins(nv.mi)+' min est. &#183; &#128663; ~'+driveMins(nv.mi)+' min est. &#183; '+
     (nv.mi<0.1?'steps':nv.mi.toFixed(1)+' mi')+' to the venues</span></div>';
 }
 function dealWhen(d){
@@ -3375,14 +3425,8 @@ var PARKING=[], MY_PARKING=[], _pkPhotoFile=null;
 // day it was set (status_date) — on a new event day it auto-reverts to Available,
 // so owners don't have to remember to switch it back on.
 var PARK_META={ open:{label:'Available',dot:'&#128994;',cls:'open'}, going:{label:'Going fast',dot:'&#128992;',cls:'going'}, full:{label:'Full tonight',dot:'&#128308;',cls:'full'} };
-// Built-in sample lots so the view is never an empty state. Real coords near the
-// venues so walk/drive times compute even offline; replaced by live di_parking rows.
-var SAMPLE_PARKING=[
-  {id:'spk1',name:'First AME Church Lot',address:'Manchester Blvd, Inglewood',lat:33.9607,lng:-118.3512,price:'$25',spots_total:80,spots_available:55,available:true,status:'open',notes:'Cash or Venmo · attended, well-lit',sample:true},
-  {id:'spk2',name:'Prairie Ave Corner Lot',address:'S Prairie Ave, Inglewood',lat:33.9532,lng:-118.3470,price:'$35',spots_total:120,spots_available:70,available:true,status:'going',notes:'Closest to the gates · in/out allowed',sample:true},
-  {id:'spk3',name:'Market Street Business Lot',address:'Market St, Inglewood',lat:33.9609,lng:-118.3540,price:'$30',spots_total:40,spots_available:12,available:true,status:'open',notes:'Card OK · steps from Downtown Inglewood station',sample:true},
-  {id:'spk4',name:'Driveway on Doty Ave',address:'W Century Blvd, Inglewood',lat:33.9452,lng:-118.3360,price:'$15',spots_total:4,spots_available:0,available:true,status:'full',notes:'Residential · text when you arrive',sample:true}
-];
+// Never invent parking inventory. An empty database produces an honest empty state.
+var SAMPLE_PARKING=[];
 function parkToApp(r){
   return { id:r.id, name:r.name, address:r.address||'',
     lat:(r.latitude!=null&&r.latitude!==''?+r.latitude:null),
@@ -3390,6 +3434,10 @@ function parkToApp(r){
     price:r.price||'', spots_total:r.spots_total, spots_available:r.spots_available,
     available:r.available!==false, notes:r.notes||'', photo_url:r.photo_url||'',
     status:r.status||'open', status_date:r.status_date||null, claimed_by:r.claimed_by||null,
+    walk_minutes:(r.walk_minutes!=null?+r.walk_minutes:null),
+    walk_distance_meters:(r.walk_distance_meters!=null?+r.walk_distance_meters:null),
+    walk_venue:r.walk_venue||'', walk_verified_at:r.walk_verified_at||null,
+    walk_source:r.walk_source||'',
     approved:r.approved!==false };
 }
 // Effective status today: honor what the owner set TODAY, else auto-revert to Available.
@@ -3404,8 +3452,8 @@ async function loadParking(){
       PARKING=res.data.filter(function(r){ return r.is_active!==false && r.approved!==false && r.available!==false; }).map(parkToApp);
       if(PARKING.length){ console.log('✓ Loaded '+PARKING.length+' parking lots live from Supabase'); await loadMyParking(); return true; }
     }
-  }catch(e){ console.warn('Parking load failed — using sample lots.', e); }
-  if(!PARKING.length) PARKING=SAMPLE_PARKING.map(function(s){ return Object.assign({},s,{status_date:isoOf(new Date())}); });
+  }catch(e){ console.warn('Parking load failed.', e); }
+  PARKING=[];
   return false;
 }
 // An owner's OWN lots (including pending/not-yet-approved) so they can flip status.
@@ -3478,9 +3526,9 @@ function openParking(){ renderParking(); go('parking'); }
 // One browse card. Read-only status badge + Follow for everyone; live toggles for the owner.
 function parkCardHTML(o,opts){
   opts=opts||{}; var l=o.l, nv=o.nv, st=parkStatusOf(l), m=PARK_META[st]||PARK_META.open, owner=opts.owner;
-  var walk=nv?('&#128694; '+walkMins(nv.mi)+' min walk to the venues'):'';
-  var drive=nv?('&#128663; '+driveMins(nv.mi)+' min drive'):'';
-  var dist=nv?(nv.mi<0.1?'Steps away':nv.mi.toFixed(1)+' mi'):'';
+  var verified=(l.walk_minutes!=null && l.walk_verified_at);
+  var walk=verified?('&#128694; '+Math.round(l.walk_minutes)+' min verified walk'+(l.walk_venue?' to '+xmlEsc(l.walk_venue):'')):'';
+  var dist=(verified && l.walk_distance_meters!=null)?((l.walk_distance_meters/1609.344).toFixed(1)+' mi route'):'';
   var spots=(l.spots_available!=null?l.spots_available+' of '+(l.spots_total||'?')+' open':(l.spots_total?l.spots_total+' spots':''));
   var idJs=String(l.id).replace(/'/g,"\\'");
   var badge='<span class="pc-status '+m.cls+'">'+m.dot+' '+m.label+'</span>';
@@ -3501,7 +3549,8 @@ function parkCardHTML(o,opts){
       (l.price?'<div class="pc-price">'+xmlEsc(l.price)+'</div>':'')+'</div>'+
     '<div class="pc-badgerow">'+badge+follow+'</div>'+
     (walk?'<div class="pc-walk">'+walk+'</div>':'')+
-    ([drive,dist,spots].filter(Boolean).length?'<div class="pc-meta">'+[drive,dist,spots].filter(Boolean).join(' &#183; ')+'</div>':'')+
+    ([dist,spots].filter(Boolean).length?'<div class="pc-meta">'+[dist,spots].filter(Boolean).join(' &#183; ')+'</div>':'')+
+    (!verified?'<div class="pc-meta">Route not verified yet &middot; open Google Maps for directions</div>':'')+
     (l.notes?'<div class="pc-notes">'+xmlEsc(l.notes)+'</div>':'')+
     (l.address?'<div class="pc-addr">&#128205; '+xmlEsc(l.address)+'</div>':'')+
     ownerToggle+
@@ -3510,7 +3559,6 @@ function parkCardHTML(o,opts){
 }
 function renderParking(){
   var el=document.getElementById('parking-body'); if(!el) return;
-  if(!PARKING.length) PARKING=SAMPLE_PARKING.map(function(s){ return Object.assign({},s,{status_date:isoOf(new Date())}); });
   var a=parkingAnchor(), e=todaysAnchorEvents()[0];
   function decorate(l){ return { l:l, nv:(l.lat!=null?nearestVenue({lat:l.lat,lng:l.lng}):null), mi:distanceMiles(a,{lat:l.lat,lng:l.lng}) }; }
   var myIds={}; MY_PARKING.forEach(function(l){ myIds[String(l.id)]=1; });
@@ -3521,8 +3569,8 @@ function renderParking(){
     if(fx!==fy) return fx-fy;
     var dx=x.mi==null?Infinity:x.mi, dy=y.mi==null?Infinity:y.mi; return dx-dy;
   });
-  var intro = e ? ('Parking near <b style="color:var(--gold)">the venues</b> tonight &mdash; closest walk first, live status. Follow a lot and we’ll tell you the second it’s going fast or gone.')
-                : 'Parking near the venues &mdash; sorted by walk time, with live status. Follow a lot and we’ll alert you if it fills up.';
+  var intro = e ? ('Parking near <b style="color:var(--gold)">the venues</b> tonight &mdash; verified walking routes are labeled, with live availability from each owner.')
+                : 'Parking near the venues &mdash; verified walking routes are labeled, with live availability from each owner.';
   // Owner's own lots with live controls (even before approval).
   var mine='';
   if(MY_PARKING.length){
@@ -3569,8 +3617,8 @@ function openParkingForm(){
   _pkPhotoFile=null;
   el.innerHTML='<div class="back-link" onclick="renderParking()">&#8249; Back to parking</div>'+
     '<div style="font-size:13px;color:var(--gold);margin:2px 0 6px;font-weight:600">List your parking &mdash; free.</div>'+
-    '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5">We review every listing (usually within 72 hours) before it goes public &mdash; same as businesses. Walk time to the venues is shown automatically once your address is on the map.</div>'+
-    '<label class="flbl">Lot name</label><input id="pk_name" class="finput" placeholder="e.g. First AME Church Lot" autocomplete="off">'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5">We review every listing before it goes public. A walking time appears only after its route to a venue is verified.</div>'+
+    '<label class="flbl">Lot name</label><input id="pk_name" class="finput" placeholder="e.g. Church or business lot" autocomplete="off">'+
     '<label class="flbl">Address</label><input id="pk_addr" class="finput" placeholder="Street, Inglewood" autocomplete="off">'+
     '<div style="display:flex;gap:10px">'+
       '<div style="flex:1"><label class="flbl">Price</label><input id="pk_price" class="finput" placeholder="$20" autocomplete="off"></div>'+
@@ -3585,7 +3633,7 @@ function openParkingForm(){
     '<div style="font-size:12px;color:var(--muted);margin-bottom:4px;line-height:1.5">We&rsquo;ll verify you using your account email'+(CURRENT_USER&&CURRENT_USER.email?' (<b style="color:var(--txt)">'+xmlEsc(CURRENT_USER.email)+'</b>)':'')+'.</div>'+
     '<label class="pk-attest"><input id="pk_attest" type="checkbox" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--gold)"><span>I certify I own or manage this parking and the information is accurate.</span></label>'+
     '<button class="btn btn-primary" style="width:100%;font-size:15px;padding:14px" onclick="submitParking()">Submit for review &#8594;</button>'+
-    '<div style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5">Once approved, your lot appears here with its live walk time to the venues.</div>';
+    '<div style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5">Once approved, your lot appears here. Verified route details are added separately.</div>';
 }
 // Pick a photo on the sign-up form — held until submit, then uploaded to the new lot.
 function pickFormPhoto(){

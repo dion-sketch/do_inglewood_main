@@ -36,6 +36,14 @@ create index if not exists di_parking_location_idx
 
 alter table di_parking enable row level security;
 
+revoke all privileges on di_parking from anon, authenticated;
+grant select on di_parking to anon, authenticated;
+grant insert (name, address, latitude, longitude, price, spots_total, spots_available, available, notes, claimed_by, approved, is_active)
+  on di_parking to authenticated;
+grant delete on di_parking to authenticated;
+grant update (name, address, latitude, longitude, price, spots_total, spots_available, available, notes)
+  on di_parking to authenticated;
+
 -- Public sees only approved, active, available lots.
 drop policy if exists di_parking_public_read on di_parking;
 create policy di_parking_public_read on di_parking for select

@@ -46,6 +46,14 @@ create index if not exists di_parking_location_idx
 
 alter table di_parking enable row level security;
 
+revoke all privileges on di_parking from anon, authenticated;
+grant select on di_parking to anon, authenticated;
+grant insert (name, address, latitude, longitude, price, spots_total, spots_available, available, notes, claimed_by, approved, is_active)
+  on di_parking to authenticated;
+grant delete on di_parking to authenticated;
+grant update (name, address, latitude, longitude, price, spots_total, spots_available, available, notes)
+  on di_parking to authenticated;
+
 -- Public sees only approved, active, available lots.
 drop policy if exists di_parking_public_read on di_parking;
 create policy di_parking_public_read on di_parking for select
@@ -112,6 +120,7 @@ alter table di_parking add constraint di_parking_status_chk
 -- table-level UPDATE grant already covers them, but this documents intent and
 -- survives a stricter grant setup). approved/is_active stay revoked (29_parking).
 grant update (status, status_date, status_updated_at, photo_url) on di_parking to authenticated;
+grant insert (status, status_date, status_updated_at, photo_url) on di_parking to authenticated;
 
 -- 2) Realtime so followers see a flip live while the app is open -------
 -- (Safe to re-run: ignore "already member of publication" if it errors.)
@@ -227,8 +236,34 @@ grant update (offers_parking) on di_businesses to authenticated;
 -- Link a parking lot back to the business that offers it (so toggling off can find it,
 -- and so we don't create duplicates). A business lot is otherwise a normal di_parking row
 -- (owner inserts it as pending via the existing self-add policy; admin approves).
-alter table di_parking add column if not exists business_id uuid references di_businesses(id) on delete cascade;
+alter table di_parking add column if not exists business_id text references di_businesses(id) on delete cascade;
 create index if not exists di_parking_business_idx on di_parking (business_id) where business_id is not null;
+grant insert (business_id) on di_parking to authenticated;
+grant update (business_id) on di_parking to authenticated;
+
+-- ========== 34_entry_controls.sql ==========
+
+-- A separate merchant-controlled switch for the city program. It does not
+-- encode redemption or minimum-spend rules; those remain a program decision.
+alter table di_businesses add column if not exists inglewood_dollars_active boolean not null default false;
+alter table di_businesses add column if not exists inglewood_dollars_updated_at timestamptz;
+grant select (inglewood_dollars_active, offers_parking) on di_businesses to anon, authenticated;
+grant update (inglewood_dollars_active, inglewood_dollars_updated_at) on di_businesses to authenticated;
+
+-- Only server/admin verification writes these Google Maps route facts. Owners
+-- can manage inventory, but cannot label an unverified walking time as verified.
+alter table di_parking add column if not exists walk_minutes integer;
+alter table di_parking add column if not exists walk_distance_meters integer;
+alter table di_parking add column if not exists walk_venue text;
+alter table di_parking add column if not exists walk_verified_at timestamptz;
+alter table di_parking add column if not exists walk_source text;
+alter table di_parking drop constraint if exists di_parking_walk_nonnegative;
+alter table di_parking add constraint di_parking_walk_nonnegative check (
+  (walk_minutes is null or walk_minutes >= 0) and
+  (walk_distance_meters is null or walk_distance_meters >= 0)
+);
+revoke update (walk_minutes, walk_distance_meters, walk_venue, walk_verified_at, walk_source)
+  on di_parking from authenticated, anon;
 
 -- ROLLBACK:
 --   alter table di_parking drop column if exists business_id;

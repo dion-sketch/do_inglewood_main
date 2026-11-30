@@ -34,6 +34,7 @@ alter table di_parking add constraint di_parking_status_chk
 -- table-level UPDATE grant already covers them, but this documents intent and
 -- survives a stricter grant setup). approved/is_active stay revoked (29_parking).
 grant update (status, status_date, status_updated_at, photo_url) on di_parking to authenticated;
+grant insert (status, status_date, status_updated_at, photo_url) on di_parking to authenticated;
 
 -- 2) Realtime so followers see a flip live while the app is open -------
 -- (Safe to re-run: ignore "already member of publication" if it errors.)
