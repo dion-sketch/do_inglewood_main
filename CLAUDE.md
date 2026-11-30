@@ -3,10 +3,18 @@
 ## The goal
 Do Inglewood is the go-to app for Inglewood, CA. Win on event day (SoFi, Kia Forum, Intuit Dome, YouTube Theater), not by copying Yelp. Make it sticky (reasons to open often) and shareable (organic growth).
 
-## Core DNA (confirmed on Rambo's phone, Sep 26; expanded Nov 8)
-The gold "Tonight" event card, "Plan my night," and "Pregame near [venue]" are exactly right. This is the direction: purposeful days, events, Show Your Ticket, and anything that keeps visitors spending in Inglewood. Every new feature should push people toward a plan, a deal, or a local spot — not endless browsing.
+## Core DNA (confirmed on Rambo's phone; updated Nov 29)
+Do Inglewood is a city and event-day app, not a nightlife app. Use citywide, all-day language: **Event Day**, **Today's Events**, **Event Day Offers**, **Plan My Event Day**, and **Keep the Day Going**. Never use "Deals Tonight," "More Deals Today," "Plan My Night," or other copy that makes Inglewood sound night-only. Every new feature should help people plan an event day, find a local business, park, reserve, or use an approved program.
 
-- 3 modes: Event Day, Ticket Deals (every Show Your Ticket discount — flash your game/concert ticket, save; NOT a box office), Anytime (visitors/hotel guests, deals + best local spots; nightlife/late-night surfaces on its own after dark — no separate "After Hours" mode, since nobody plans a club ahead)
+### Permanent feature identities
+- **Event Day = gold/orange.** Use the same gold/orange treatment on its entry card, top navigation, icons, badges, filters, and related calls to action.
+- **Do Inglewood Dollars = fluorescent hot pink.** Use the same hot pink treatment on its entry card, top navigation, public participation badge, and merchant ON/OFF control.
+- **Parking = true blue.** The blue `P` is reserved for parking and must remain blue everywhere: entry, top navigation, parking cards, forms, availability controls, and owner dashboard. Never recolor it pink, purple, or gold.
+- The top Do Inglewood logo is always an interactive Home control on every screen, including entry screens.
+- Feature colors are semantic, not decoration. Do not reuse a feature's identity color for another feature's icon or active state.
+- A toggle is not complete until its backend write succeeds, survives refresh, and changes the correct public view. On any failed write, revert the control and show the error.
+
+- Primary customer doors: Event Day, Do Inglewood Dollars, and Parking. Reservations remain accessible from eligible business and event-day journeys.
 - Show Your Ticket deals are the headline of Event Day
 - Growth loop: event day → deal → share → friend joins
 - No Inglewood Passport / check-in rewards
@@ -17,7 +25,7 @@ The gold "Tonight" event card, "Plan my night," and "Pregame near [venue]" are e
 ## Owner plans (tiers — locked Nov 8; billing stays OFF until Rambo says go)
 Each step up is a monthly subscription; higher tiers include everything below. Charge for reach, booking, and event-day income — NOT for the deals themselves (deals are the app's fuel and stay free).
 - Free (forever): verified with business license, basic listing (name/hours/photo/map), post a deal / Show Your Ticket, walk & drive time to the venues.
-- Pro — $69/mo: featured deal (glows in Today's Deals), photo gallery, menu, Do Member deal. This is the tier the CITY discounts / can cover year 1.
+- Pro — $69/mo: featured offer (glows in Event Day Offers), photo gallery, menu, Do Member offer. This is the tier the CITY discounts / can cover year 1.
 - Live — $99/mo: reservations & table requests + real-time Available / Not-available status customers can see. ("Live" = the real-time tier.)
 - Premium — $149/mo: top of category (rotates randomly when several are Premium) + send promo notifications to followers + special ads + Offer Local Event-Day Parking.
 - The owner dashboard is their control center: reservations their way (phone number / their own system like OpenTable, Resy, Booksy, website / the app's built-in table requests), live on/off toggles (Live tier), and all info/photos/menu/deals editable. Paid = more control, never less. Existing booking systems keep working — we route customers to them, we don't replace them.
