@@ -690,45 +690,52 @@
   .plan-cta{display:grid;gap:10px;margin-top:10px;}
   .crew-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 20px 0;padding:13px;border-radius:14px;border:1px dashed var(--pink);background:rgba(255,46,126,.08);color:var(--txt);font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:.3px;cursor:pointer;width:calc(100% - 40px);}
   .crew-btn:active{transform:scale(.99);}
-  /* 2026 brand system: royal purple, metallic gold, cream and cinematic imagery. */
-  :root{--bg:#0d0813;--panel:#171020;--panel-2:#21152d;--line:#382748;--txt:#fff8ea;--muted:#b9aebf;--pink:#8e55c7;--orange:#c58e3b;--gold:#e0ba61;--purple:#6f3aa5;--grad:linear-gradient(105deg,#f5dea1 0%,#d6aa4d 42%,#8b5a22 100%);}
-  body{background:radial-gradient(circle at 50% 8%,#2b1740 0,#09060d 48%,#000 100%);}
-  .phone{background:var(--bg);box-shadow:0 0 0 1px #49325d,0 30px 90px rgba(0,0,0,.75);}
-  .hero-bg{background:radial-gradient(100% 85% at 10% 0%,rgba(100,48,146,.42),transparent 60%),radial-gradient(90% 70% at 90% 5%,rgba(224,186,97,.14),transparent 55%);}
-  .bell{background:rgba(31,20,42,.84);border-color:rgba(224,186,97,.32);color:var(--gold);backdrop-filter:blur(12px);}
-  .modebar{background:rgba(27,17,38,.88);border-color:rgba(224,186,97,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
-  .modebar button.on{background:linear-gradient(145deg,#4a246d,#2d153f);color:#fff5d9;box-shadow:inset 0 0 0 1px rgba(224,186,97,.65),0 6px 18px rgba(36,16,55,.55);}
-  .homesearch,.ob-search{background:rgba(28,18,39,.9);border-color:rgba(224,186,97,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}
-  .heroimg{border-color:rgba(224,186,97,.55);box-shadow:0 14px 34px rgba(0,0,0,.38);}
+  /* 2026 neon entertainment-city brand system, derived from supplied campaign art. */
+  :root{--bg:#08040c;--panel:#15091b;--panel-2:#21102b;--line:#4b2056;--txt:#fff;--muted:#c8b7cf;--pink:#ff0a88;--orange:#ff7b18;--gold:#ffc928;--purple:#9b1ad5;--grad:linear-gradient(100deg,#ff008a 0%,#ff3f66 40%,#ff8618 72%,#ffd428 100%);}
+  body{background:radial-gradient(circle at 50% 8%,#3b0b42 0,#100512 44%,#000 100%);}
+  .phone{background:var(--bg);box-shadow:0 0 0 1px #6b1d74,0 0 42px rgba(255,0,138,.18),0 30px 90px rgba(0,0,0,.8);}
+  .hero-bg{background:radial-gradient(100% 85% at 10% 0%,rgba(255,0,138,.28),transparent 60%),radial-gradient(90% 70% at 90% 5%,rgba(255,201,40,.15),transparent 55%);}
+  .bell{background:rgba(28,8,35,.88);border-color:rgba(255,201,40,.45);color:var(--gold);backdrop-filter:blur(12px);box-shadow:0 0 14px rgba(255,0,138,.12);}
+  .modebar{background:rgba(24,7,31,.9);border-color:rgba(255,201,40,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 18px rgba(255,0,138,.1);}
+  .modebar button.on{background:var(--grad);color:#190319;box-shadow:inset 0 1px rgba(255,255,255,.4),0 0 18px rgba(255,0,138,.35);}
+  .homesearch,.ob-search{background:rgba(28,8,35,.92);border-color:rgba(255,201,40,.32);box-shadow:inset 0 1px rgba(255,255,255,.04),0 0 15px rgba(255,0,138,.08);}
+  .heroimg{border-color:rgba(255,201,40,.7);box-shadow:0 0 20px rgba(255,0,138,.16),0 14px 34px rgba(0,0,0,.5);}
   .heroimg::after{background:linear-gradient(180deg,rgba(17,8,25,.05) 18%,rgba(14,7,20,.94) 100%);}
-  .btn-primary{background:linear-gradient(180deg,#f8e3aa 0%,#e0ba61 35%,#b57d2e 100%);color:#2b153a;text-shadow:0 1px rgba(255,255,255,.4);border:1px solid #f4dda0;box-shadow:inset 0 1px rgba(255,255,255,.7),0 10px 28px rgba(122,77,25,.34);}
-  .btn-primary:active{box-shadow:inset 0 2px 7px rgba(70,35,5,.25),0 3px 12px rgba(122,77,25,.25);}
-  .onboard{background:#0d0813;overflow:hidden;}
+  .btn-primary{background:var(--grad);color:#24041d;text-shadow:0 1px rgba(255,255,255,.34);border:1px solid #ffdb45;box-shadow:inset 0 1px rgba(255,255,255,.65),0 0 22px rgba(255,0,138,.42),0 10px 28px rgba(129,28,5,.35);}
+  .btn-primary:active{box-shadow:inset 0 2px 7px rgba(70,10,45,.28),0 3px 12px rgba(255,0,138,.3);}
+  .onboard{background:#08040c;overflow:hidden;}
   .onboard .ob-slide{min-height:0;}
-  .onboard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 56% at 50% 13%,rgba(111,58,165,.42),transparent 70%),linear-gradient(135deg,rgba(224,186,97,.05) 0 1px,transparent 1px 13px);opacity:.8;}
+  .onboard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 56% at 50% 13%,rgba(255,0,138,.25),transparent 70%),linear-gradient(135deg,rgba(255,201,40,.045) 0 1px,transparent 1px 13px);opacity:.9;}
   .ob-toplogo{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);margin:0;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));}
   #ob-welcome{position:relative;isolation:isolate;justify-content:flex-end;padding:42px 34px 64px;}
-  #ob-welcome::before{content:"";position:absolute;z-index:-2;inset:0;background:url('assets/cat/cat-05-zbgt7k.jpg') center/cover no-repeat;filter:saturate(.82) contrast(1.06);}
-  #ob-welcome::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(25,11,37,.28) 0%,rgba(19,9,28,.56) 36%,#0d0813 81%),radial-gradient(70% 45% at 50% 44%,transparent,rgba(13,8,19,.55));}
-  .ob-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#f3d98e;font-family:'Barlow Condensed';font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:16px;text-shadow:0 2px 12px #000;}
+  #ob-welcome::before{content:"";position:absolute;z-index:-2;inset:0;background:#060208 url('assets/brand/city-skyline-vertical.png') center top/92% auto no-repeat;filter:saturate(1.08) contrast(1.04);}
+  #ob-welcome::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(9,1,13,.05) 0%,rgba(9,1,13,.15) 43%,#08040c 82%),radial-gradient(70% 45% at 50% 44%,transparent,rgba(8,4,12,.38));}
+  .ob-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffd436;font-family:'Barlow Condensed';font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:16px;text-shadow:0 0 10px rgba(255,0,138,.9),0 2px 12px #000;}
   .ob-kicker i{width:3px;height:3px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
   .ob-slide h2{font-size:36px;letter-spacing:.2px;text-shadow:0 3px 18px rgba(0,0,0,.65);}
-  .ob-slide h2 .g{background:linear-gradient(180deg,#fff1c9,#d6aa4d);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ob-slide h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,0,138,.28));}
   .ob-slide p{color:#ded3df;text-shadow:0 2px 12px rgba(0,0,0,.8);}
   #ob-choices{position:relative;z-index:1;justify-content:flex-start;padding-top:106px;overflow-y:auto;}
   .modepick{gap:11px;}
-  .doorcard{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(43,25,58,.96),rgba(20,12,28,.98));border-color:rgba(224,186,97,.28);box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 24px rgba(0,0,0,.25);}
+  .doorcard{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(43,11,54,.97),rgba(15,4,20,.99));border-color:rgba(255,201,40,.32);box-shadow:inset 0 1px rgba(255,255,255,.05),0 0 15px rgba(255,0,138,.12),0 12px 24px rgba(0,0,0,.32);}
+  .doorcard::before{content:"";position:absolute;inset:0;background-position:center;background-size:cover;opacity:.2;filter:saturate(1.15);}
   .doorcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.055),transparent 35%);}
+  .doorcard>*{position:relative;z-index:1;}
   .doorcard b{color:#fff5dd;}
-  .door-event{border-color:rgba(224,186,97,.72);background:linear-gradient(135deg,#3f215b,#241331);box-shadow:inset 0 0 0 1px rgba(255,245,212,.05),0 14px 30px rgba(50,22,73,.42);}
-  .door-event .dc-ic,.door-dollars .dc-ic{color:var(--gold);filter:drop-shadow(0 0 10px rgba(224,186,97,.42));}
-  .door-dollars{border-color:rgba(224,186,97,.4);}
-  .door-parking{border-color:rgba(151,101,194,.58);}
-  .door-parking .dc-ic{color:#c49ade;}
-  .parkbar{background:linear-gradient(135deg,rgba(48,27,65,.95),rgba(22,13,30,.98));border-color:rgba(151,101,194,.48);border-left-color:var(--gold);}
-  .parkbar .pb-ic,.pbadge{background:#4c2869;color:#fff5d9;border:1px solid rgba(224,186,97,.65);box-shadow:0 0 12px rgba(111,58,165,.42);}
+  .door-event{border-color:rgba(255,201,40,.88);background:linear-gradient(135deg,#50125a,#23052c);box-shadow:inset 0 0 0 1px rgba(255,245,212,.06),0 0 22px rgba(255,0,138,.25),0 14px 30px rgba(50,5,67,.5);}
+  .door-event::before{background-image:linear-gradient(rgba(19,2,25,.28),rgba(19,2,25,.75)),url('assets/brand/city-skyline-wide.png');opacity:.42;}
+  .door-dollars::before{background-image:linear-gradient(rgba(19,2,25,.58),rgba(19,2,25,.82)),url('assets/brand/dollars-voucher.png');opacity:.38;}
+  .door-parking::before{background-image:linear-gradient(rgba(19,2,25,.6),rgba(19,2,25,.88)),url('assets/brand/inglewood-venues-aerial.png');opacity:.34;}
+  .door-event .dc-ic,.door-dollars .dc-ic{color:var(--gold);filter:drop-shadow(0 0 10px rgba(255,201,40,.55));}
+  .door-dollars{border-color:rgba(255,0,138,.68);}
+  .door-parking{border-color:rgba(161,46,222,.72);}
+  .door-parking .dc-ic{color:#ff67d0;filter:drop-shadow(0 0 9px rgba(255,0,138,.7));}
+  .parkbar{background:linear-gradient(135deg,rgba(63,9,72,.96),rgba(19,4,25,.99));border-color:rgba(255,0,138,.52);border-left-color:var(--gold);}
+  .parkbar .pb-ic,.pbadge{background:linear-gradient(145deg,#b20ac1,#5a0a73);color:#fff;border:1px solid rgba(255,201,40,.78);box-shadow:0 0 14px rgba(255,0,138,.5);}
   .ob-evrow{background:rgba(27,17,38,.94);border-color:rgba(224,186,97,.2);border-left-color:var(--gold);}
   .ob-dots span.on{background:var(--gold);}
+  .owner-dollar-visual{display:block;width:100%;max-height:120px;object-fit:cover;object-position:center;border-radius:10px;margin-bottom:11px;border:1px solid rgba(255,201,40,.7);box-shadow:0 0 16px rgba(255,0,138,.25);}
+  .onboard:not(.choosing) .ob-toplogo{visibility:hidden;}
   @media(max-height:920px){body{align-items:flex-start}.phone{max-height:100vh;max-height:100dvh;}}
 </style>
 </head>
@@ -1305,7 +1312,8 @@ function renderOwner(){
     (pro
       ? gameDayToggle+'<label class="flbl">&#11088; Do Member deal <span style="color:var(--muted);font-weight:500">(discount for app members)</span></label><input id="ob_mdeal" class="finput" placeholder="e.g. 10% off for Do Members" value="'+String(b.mdeal||b.member_deal||'').replace(/"/g,'&quot;')+'">'
       : '<div class="mut" style="font-size:11.5px;margin:6px 0 2px">Upgrade to <b>Pro</b> to feature your deal in Today’s Deals + add a Member deal.</div><input id="ob_mdeal" type="hidden" value="'+String(b.mdeal||b.member_deal||'').replace(/"/g,'&quot;')+'">');
-  var dollarsBlock = '<div style="margin:16px 0;padding:13px;border:1px solid rgba(85,224,138,.45);border-radius:12px;background:rgba(85,224,138,.07)">'+
+  var dollarsBlock = '<div style="margin:16px 0;padding:13px;border:1px solid rgba(255,0,138,.55);border-radius:12px;background:linear-gradient(145deg,rgba(86,8,93,.32),rgba(20,5,27,.92));box-shadow:0 0 18px rgba(255,0,138,.13)">'+
+    '<img class="owner-dollar-visual" src="assets/brand/accepting-dollars-live.png" alt="Accepting Do Inglewood Dollars live">'+
     '<label class="pk-toggle"><input type="checkbox"'+(b.inglewood_dollars_active?' checked':'')+' onchange="setInglewoodDollars(this.checked)"><span><b>Accept $20 Inglewood Dollars</b><br><span style="font-size:11px;color:var(--muted)">Turn this on only while your business is participating. Customers see the change immediately.</span></span></label></div>';
   var menuBlock = paid
     ? '<div style="font-size:12px;color:var(--muted);margin:16px 0 6px">&#127860; Menu — show your best dishes</div>'+
@@ -3110,6 +3118,7 @@ function renderSaved(){
 try{ if(localStorage.getItem('di_mode')){ document.getElementById('onboard').style.display='none'; } }catch(e){}
 function startEntry(){
   var w=document.getElementById('ob-welcome'), c=document.getElementById('ob-choices');
+  var o=document.getElementById('onboard'); if(o) o.classList.add('choosing');
   if(w) w.classList.remove('on'); if(c) c.classList.add('on');
 }
 function renderModePicker(){
