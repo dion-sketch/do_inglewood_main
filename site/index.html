@@ -485,6 +485,7 @@
   .modecard .rec-tag{position:absolute;top:-9px;right:12px;background:var(--gold);color:#1a1400;font-size:10px;font-weight:900;letter-spacing:.5px;padding:3px 8px;border-radius:6px;text-transform:uppercase;}
   /* Four direct entry choices: events, Inglewood Dollars, parking, reservations. */
   .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+  .doors .doorcard:first-child{grid-column:1/-1;min-height:132px;}
   .doorcard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 10px;cursor:pointer;color:var(--txt);font:inherit;min-height:146px;transition:transform .12s ease,border-color .2s,box-shadow .2s;}
   .doorcard:active{transform:scale(.97);}
   .doorcard .dc-ic{line-height:1;}
@@ -696,7 +697,7 @@
 
   <!-- ONBOARDING -->
   <div class="onboard" id="onboard">
-    <div class="ob-toplogo" role="img" aria-label="Do Inglewood"></div>
+    <div class="ob-toplogo" role="button" tabindex="0" aria-label="Do Inglewood — Home" title="Home" onclick="finishOnboard('anytime')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();finishOnboard('anytime')}"></div>
     <div class="ob-slide on" id="ob-welcome">
       <div class="ob-ic">&#10024;</div>
       <h2>Welcome to <span class="g">Do Inglewood</span></h2>
@@ -3086,7 +3087,6 @@ function renderModePicker(){
     '<button class="doorcard door-event" onclick="finishOnboard(\'event\')"><span class="dc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/><line x1="15" y1="6" x2="15" y2="18" stroke-dasharray="2 2"/></svg></span><b>Game Day &amp; Concert Deals</b><span class="dc-sub">Pick your event &#8594; nearby deals &#8594; reservations &#8594; ticket alerts</span></button>'+
     '<button class="doorcard door-dollars" onclick="obOpenDollars()"><span class="dc-ic">$20</span><b>$20 Inglewood Dollars</b><span class="dc-sub">See businesses that have participation turned on now</span></button>'+
     '<button class="doorcard door-parking" onclick="obOpenParking()"><span class="dc-ic"><span class="pbadge">P</span></span><b>Find Parking</b><span class="dc-sub">Live availability, prices, capacity &amp; verified routes</span></button>'+
-    '<button class="doorcard door-explore" onclick="obOpenReservations()"><span class="dc-ic">&#128197;</span><b>Reservations</b><span class="dc-sub">Book with the provider or request directly in the app</span></button>'+
     '</div>';
   var search='<form class="ob-search" onsubmit="return obSearchGo(event)">&#128269;<input id="obSearchInput" type="search" placeholder="Or search spots, food, events&#8230;" autocomplete="off"></form>';
   var evHtml='';
@@ -4148,9 +4148,20 @@ function afterHoursHome(){ return afterHoursRows({}) || homeRow('&#128293; Popul
 function renderModeBar(){
   var el=document.getElementById('modebar'); if(!el) return;
   var cur=currentMode();
-  el.innerHTML=MODE_ORDER.map(function(m){
-    return '<button role="tab" aria-selected="'+(m===cur)+'" class="'+(m===cur?'on':'')+'" onclick="setMode(\''+m+'\')"><span class="mbi">'+MODES[m].ic+'</span>'+MODES[m].label+'</button>';
+  var top=[
+    {key:'event',label:'Event Day',ic:'&#127967;&#65039;'},
+    {key:'dollars',label:'$20 DI Dollars',ic:'$20'},
+    {key:'parking',label:'Parking',ic:'<span class="pbadge">P</span>'}
+  ];
+  el.innerHTML=top.map(function(m){
+    var active=(m.key==='event'&&cur==='event');
+    return '<button role="tab" aria-selected="'+active+'" class="'+(active?'on':'')+'" onclick="openTopReason(\''+m.key+'\')"><span class="mbi">'+m.ic+'</span>'+m.label+'</button>';
   }).join('');
+}
+function openTopReason(key){
+  if(key==='event'){ setMode('event'); go('home'); return; }
+  if(key==='dollars'){ filterTo('$20 Inglewood Dollars'); return; }
+  if(key==='parking'){ openParking(); }
 }
 var _modeSig='';
 function renderModeHome(){
