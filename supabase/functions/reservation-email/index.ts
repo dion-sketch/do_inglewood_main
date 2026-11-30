@@ -4,20 +4,15 @@
 // their request is sent / confirmed / declined, and emails the BUSINESS OWNER when a
 // new request comes in. Best-effort — never blocks a booking.
 //
-// Deploy: Supabase → Edge Functions → "reservation-email" → paste → Deploy →
-//   turn Verify JWT OFF (it's called with the anon key from the app, and it only
-//   ever emails addresses already stored on the reservation — it can't be used to
-//   spam arbitrary inboxes).
+// Deploy with Verify JWT ON. The caller must own the reservation or business.
 // Secrets:  RESEND_API_KEY = your Resend key.
 //           RESEND_FROM    = "Do Inglewood <noreply@yourverifieddomain.com>"
 //             (defaults to Resend's test sender, which only reaches your own inbox).
 //   (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are provided automatically.)
 //
-// Call it two ways (both supported):
-//   • From the app:  POST { reservation_id, event }  event = requested|confirmed|declined
-//   • Supabase DB webhook on di_reservations (insert+update): sends { type, record }.
+// From the app: POST { reservation_id, event }.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY") || "";
 const FROM = Deno.env.get("RESEND_FROM") || "Do Inglewood <onboarding@resend.dev>";
@@ -58,18 +53,24 @@ const CORS: Record<string, string> = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!token) return new Response("unauthorized", { status: 401, headers: CORS });
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    const callerId = authData?.user?.id;
+    if (authError || !callerId) return new Response("unauthorized", { status: 401, headers: CORS });
     const body = await req.json().catch(() => ({}));
-    // Resolve the reservation + event from either call shape.
-    let resv = body.record || null;
+    let resv = null;
     let event: string = body.event || "";
-    if (!resv && body.reservation_id) {
+    if (body.reservation_id) {
       const { data } = await admin.from("di_reservations").select("*").eq("id", body.reservation_id).maybeSingle();
       resv = data;
     }
-    if (!resv) return new Response("no reservation", { status: 200 });
-    if (!event) event = body.type === "INSERT" ? "requested" : (resv.status || "requested");
+    if (!resv) return new Response("reservation not found", { status: 404, headers: CORS });
+    if (!event) event = resv.status || "requested";
 
     const { data: biz } = await admin.from("di_businesses").select("name, claimed_by").eq("id", resv.business_id).maybeSingle();
+    if (resv.user_id !== callerId && biz?.claimed_by !== callerId)
+      return new Response("forbidden", { status: 403, headers: CORS });
     const bizName = biz?.name || "the business";
     const when = [resv.resv_date, resv.resv_time].filter(Boolean).join(" · ");
     const details = `<table style="font-size:14px;margin:10px 0 4px;border-collapse:collapse">
@@ -92,8 +93,8 @@ Deno.serve(async (req) => {
         await sendEmail(resv.customer_email, `Update on your request — ${bizName}`,
           shell("About your request", `<p><b>${esc(bizName)}</b> couldn't take this ${event === "cancelled" ? "reservation" : "time"}. Try another time, or find another great spot on Do Inglewood.</p>${details}`));
     }
-    return new Response(JSON.stringify({ ok: true, event }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ ok: true, event }), { status: 200, headers: { ...CORS, "content-type": "application/json" } });
   } catch (e) {
-    return new Response("error: " + (e as Error).message, { status: 200 }); // 200 so a caller never blocks
+    return new Response("error: " + (e as Error).message, { status: 500, headers: CORS });
   }
 });
