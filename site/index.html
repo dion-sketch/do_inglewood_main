@@ -690,6 +690,46 @@
   .plan-cta{display:grid;gap:10px;margin-top:10px;}
   .crew-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 20px 0;padding:13px;border-radius:14px;border:1px dashed var(--pink);background:rgba(255,46,126,.08);color:var(--txt);font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:.3px;cursor:pointer;width:calc(100% - 40px);}
   .crew-btn:active{transform:scale(.99);}
+  /* 2026 brand system: royal purple, metallic gold, cream and cinematic imagery. */
+  :root{--bg:#0d0813;--panel:#171020;--panel-2:#21152d;--line:#382748;--txt:#fff8ea;--muted:#b9aebf;--pink:#8e55c7;--orange:#c58e3b;--gold:#e0ba61;--purple:#6f3aa5;--grad:linear-gradient(105deg,#f5dea1 0%,#d6aa4d 42%,#8b5a22 100%);}
+  body{background:radial-gradient(circle at 50% 8%,#2b1740 0,#09060d 48%,#000 100%);}
+  .phone{background:var(--bg);box-shadow:0 0 0 1px #49325d,0 30px 90px rgba(0,0,0,.75);}
+  .hero-bg{background:radial-gradient(100% 85% at 10% 0%,rgba(100,48,146,.42),transparent 60%),radial-gradient(90% 70% at 90% 5%,rgba(224,186,97,.14),transparent 55%);}
+  .bell{background:rgba(31,20,42,.84);border-color:rgba(224,186,97,.32);color:var(--gold);backdrop-filter:blur(12px);}
+  .modebar{background:rgba(27,17,38,.88);border-color:rgba(224,186,97,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+  .modebar button.on{background:linear-gradient(145deg,#4a246d,#2d153f);color:#fff5d9;box-shadow:inset 0 0 0 1px rgba(224,186,97,.65),0 6px 18px rgba(36,16,55,.55);}
+  .homesearch,.ob-search{background:rgba(28,18,39,.9);border-color:rgba(224,186,97,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}
+  .heroimg{border-color:rgba(224,186,97,.55);box-shadow:0 14px 34px rgba(0,0,0,.38);}
+  .heroimg::after{background:linear-gradient(180deg,rgba(17,8,25,.05) 18%,rgba(14,7,20,.94) 100%);}
+  .btn-primary{background:linear-gradient(180deg,#f8e3aa 0%,#e0ba61 35%,#b57d2e 100%);color:#2b153a;text-shadow:0 1px rgba(255,255,255,.4);border:1px solid #f4dda0;box-shadow:inset 0 1px rgba(255,255,255,.7),0 10px 28px rgba(122,77,25,.34);}
+  .btn-primary:active{box-shadow:inset 0 2px 7px rgba(70,35,5,.25),0 3px 12px rgba(122,77,25,.25);}
+  .onboard{background:#0d0813;overflow:hidden;}
+  .onboard .ob-slide{min-height:0;}
+  .onboard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 56% at 50% 13%,rgba(111,58,165,.42),transparent 70%),linear-gradient(135deg,rgba(224,186,97,.05) 0 1px,transparent 1px 13px);opacity:.8;}
+  .ob-toplogo{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);margin:0;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));}
+  #ob-welcome{position:relative;isolation:isolate;justify-content:flex-end;padding:42px 34px 64px;}
+  #ob-welcome::before{content:"";position:absolute;z-index:-2;inset:0;background:url('assets/cat/cat-05-zbgt7k.jpg') center/cover no-repeat;filter:saturate(.82) contrast(1.06);}
+  #ob-welcome::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(25,11,37,.28) 0%,rgba(19,9,28,.56) 36%,#0d0813 81%),radial-gradient(70% 45% at 50% 44%,transparent,rgba(13,8,19,.55));}
+  .ob-kicker{display:flex;align-items:center;justify-content:center;gap:8px;color:#f3d98e;font-family:'Barlow Condensed';font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:16px;text-shadow:0 2px 12px #000;}
+  .ob-kicker i{width:3px;height:3px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
+  .ob-slide h2{font-size:36px;letter-spacing:.2px;text-shadow:0 3px 18px rgba(0,0,0,.65);}
+  .ob-slide h2 .g{background:linear-gradient(180deg,#fff1c9,#d6aa4d);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ob-slide p{color:#ded3df;text-shadow:0 2px 12px rgba(0,0,0,.8);}
+  #ob-choices{position:relative;z-index:1;justify-content:flex-start;padding-top:106px;overflow-y:auto;}
+  .modepick{gap:11px;}
+  .doorcard{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(43,25,58,.96),rgba(20,12,28,.98));border-color:rgba(224,186,97,.28);box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 24px rgba(0,0,0,.25);}
+  .doorcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.055),transparent 35%);}
+  .doorcard b{color:#fff5dd;}
+  .door-event{border-color:rgba(224,186,97,.72);background:linear-gradient(135deg,#3f215b,#241331);box-shadow:inset 0 0 0 1px rgba(255,245,212,.05),0 14px 30px rgba(50,22,73,.42);}
+  .door-event .dc-ic,.door-dollars .dc-ic{color:var(--gold);filter:drop-shadow(0 0 10px rgba(224,186,97,.42));}
+  .door-dollars{border-color:rgba(224,186,97,.4);}
+  .door-parking{border-color:rgba(151,101,194,.58);}
+  .door-parking .dc-ic{color:#c49ade;}
+  .parkbar{background:linear-gradient(135deg,rgba(48,27,65,.95),rgba(22,13,30,.98));border-color:rgba(151,101,194,.48);border-left-color:var(--gold);}
+  .parkbar .pb-ic,.pbadge{background:#4c2869;color:#fff5d9;border:1px solid rgba(224,186,97,.65);box-shadow:0 0 12px rgba(111,58,165,.42);}
+  .ob-evrow{background:rgba(27,17,38,.94);border-color:rgba(224,186,97,.2);border-left-color:var(--gold);}
+  .ob-dots span.on{background:var(--gold);}
+  @media(max-height:920px){body{align-items:flex-start}.phone{max-height:100vh;max-height:100dvh;}}
 </style>
 </head>
 <body>
@@ -699,8 +739,8 @@
   <div class="onboard" id="onboard">
     <div class="ob-toplogo" role="button" tabindex="0" aria-label="Do Inglewood — Home" title="Home" onclick="finishOnboard('anytime')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();finishOnboard('anytime')}"></div>
     <div class="ob-slide on" id="ob-welcome">
-      <div class="ob-ic">&#10024;</div>
-      <h2>Welcome to <span class="g">Do Inglewood</span></h2>
+      <div class="ob-kicker">Stay <i></i> Park <i></i> Eat <i></i> Play</div>
+      <h2>Welcome to<br><span class="g">Do Inglewood</span></h2>
       <p>Stay. Park. Eat. Play. Discover real events, local businesses, parking and reservations across Inglewood.</p>
       <button class="btn btn-primary" style="width:100%;max-width:280px;margin-top:24px;padding:15px;font-size:16px" onclick="startEntry()">Get Started &#8594;</button>
     </div>
