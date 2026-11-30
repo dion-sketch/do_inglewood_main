@@ -1180,13 +1180,8 @@ async function toggleBizParking(on){
       if(ex.data && ex.data.length){
         await SB.from('di_parking').update({available:true,is_active:true}).eq('business_id',MY_BIZ.id);
       } else {
-        var row={ name:MY_BIZ.name+' — Lot', address:MY_BIZ.address||null,
-          latitude:(MY_BIZ.latitude!=null?MY_BIZ.latitude:null), longitude:(MY_BIZ.longitude!=null?MY_BIZ.longitude:null),
-          price:null, spots_total:null, spots_available:null, available:true,
-          status:'open', status_date:isoOf(new Date()), notes:'Event-day parking at '+MY_BIZ.name,
-          approved:false, is_active:true, claimed_by:CURRENT_USER.id, business_id:MY_BIZ.id };
-        var r=await SB.from('di_parking').insert(row);
-        if(r && r.error){ toast('Could not add parking: '+r.error.message); return; }
+        toast('Add your price and at least 3 spaces first');
+        openParking(); openParkingForm(); return;
       }
       await ownerWrite({offers_parking:true}); MY_BIZ.offers_parking=true;
       toast('Parking submitted ✓ — shows in the Parking page once approved');
@@ -3415,11 +3410,9 @@ function nearSort(list){
 }
 
 /* ============ EVENT DAY PARKING MARKETPLACE ============
-   Lot owners — churches, small businesses, residents near the venues — list
-   their event-day parking. The hero stat is WALK TIME to the stadium, computed
-   in-app from lat/lng + VENUE_COORDS (never stored). Owners "sign up like a
-   business": a listing starts HIDDEN (approved=false) until it's approved in the
-   admin tool. It pulls cars off the stadium and moves guests into the community. */
+   Claimed Inglewood businesses with at least 3 spaces submit event-day parking.
+   Residential/private-driveway listings are not allowed. A listing starts hidden
+   until admin approval; verified walking routes are stored separately. */
 var PARKING=[], MY_PARKING=[], _pkPhotoFile=null;
 // Three live states an owner flips in real time. A lot is only "sticky" for the
 // day it was set (status_date) — on a new event day it auto-reverts to Available,
@@ -3579,9 +3572,9 @@ function renderParking(){
   }
   var cards=lots.map(function(o){ return parkCardHTML(o,{owner:false}); }).join('');
   var cta='<div class="park-cta">'+
-    '<div class="pcta-h"><span class="pbadge">P</span> Own a lot or driveway?</div>'+
-    '<div class="pcta-s">Churches, small businesses &amp; residents near the venues &mdash; list your spaces and earn on event days. It pulls cars off the venues and sends guests into the community to explore and spend.</div>'+
-    '<button class="btn-gold" onclick="openParkingForm()">List your parking &#8594;</button>'+
+    '<div class="pcta-h"><span class="pbadge">P</span> Manage business parking?</div>'+
+    '<div class="pcta-s">Verified Inglewood businesses with 3 or more parking spaces can submit event-day parking for review.</div>'+
+    '<button class="btn-gold" onclick="openParkingForm()">Submit business parking &#8594;</button>'+
   '</div>';
   el.innerHTML='<div class="park-intro">'+intro+'</div>'+mine+
     (cards||'<div class="park-empty">No other lots posted yet.</div>')+
@@ -3613,16 +3606,17 @@ function parkDirections(id){
 // Owner "List your parking" form — mirrors the business self-add flow.
 function openParkingForm(){
   if(!CURRENT_USER){ toast('Sign in first to list your parking'); acctPrompt('signin'); return; }
+  if(!MY_BIZ){ toast('Parking listings are for claimed businesses only'); go('claim'); return; }
   var el=document.getElementById('parking-body'); if(!el) return;
   _pkPhotoFile=null;
   el.innerHTML='<div class="back-link" onclick="renderParking()">&#8249; Back to parking</div>'+
-    '<div style="font-size:13px;color:var(--gold);margin:2px 0 6px;font-weight:600">List your parking &mdash; free.</div>'+
-    '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5">We review every listing before it goes public. A walking time appears only after its route to a venue is verified.</div>'+
+    '<div style="font-size:13px;color:var(--gold);margin:2px 0 6px;font-weight:600">List business parking</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5">For claimed Inglewood businesses offering at least 3 spaces. We review every listing before it goes public. A walking time appears only after its route to a venue is verified.</div>'+
     '<label class="flbl">Lot name</label><input id="pk_name" class="finput" placeholder="e.g. Church or business lot" autocomplete="off">'+
     '<label class="flbl">Address</label><input id="pk_addr" class="finput" placeholder="Street, Inglewood" autocomplete="off">'+
     '<div style="display:flex;gap:10px">'+
       '<div style="flex:1"><label class="flbl">Price</label><input id="pk_price" class="finput" placeholder="$20" autocomplete="off"></div>'+
-      '<div style="flex:1"><label class="flbl"># of spots</label><input id="pk_spots" class="finput" type="number" inputmode="numeric" placeholder="50" autocomplete="off"></div>'+
+      '<div style="flex:1"><label class="flbl"># of spots (3 minimum)</label><input id="pk_spots" class="finput" type="number" inputmode="numeric" min="3" placeholder="3" autocomplete="off"></div>'+
     '</div>'+
     '<label class="flbl">Notes (optional)</label><input id="pk_notes" class="finput" placeholder="Cash or Venmo · gated · attended" autocomplete="off">'+
     '<label class="flbl">Photo of your lot (optional)</label>'+
@@ -3655,10 +3649,11 @@ async function submitParking(){
   var attest=(document.getElementById('pk_attest')||{}).checked;
   if(!name){ toast('Enter a lot name'); return; }
   if(!addr){ toast('Enter the address'); return; }
+  if(spots==null || spots<3){ toast('Business parking requires at least 3 spaces'); return; }
   if(!attest){ toast('Please check the certification box'); return; }
   var row={ name:name, address:addr, price:price||null, spots_total:spots, spots_available:spots,
     available:!!avail, notes:notes||null, status:'open', status_date:isoOf(new Date()),
-    approved:false, is_active:true, claimed_by:CURRENT_USER.id };
+    approved:false, is_active:true, claimed_by:CURRENT_USER.id, business_id:MY_BIZ.id };
   var ins=await SB.from('di_parking').insert(row).select('id').single();
   if(ins && ins.error){ toast('Could not submit: '+ins.error.message); return; }
   var newId=ins && ins.data && ins.data.id;

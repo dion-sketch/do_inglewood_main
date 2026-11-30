@@ -2,11 +2,11 @@
 -- DO INGLEWOOD — Event-day Parking Marketplace
 -- Run in Supabase → SQL Editor → New query → Run (after the existing migrations).
 --
--- WHY: Lot owners — churches, small businesses, residents near the venues —
--- list their event-day parking. It pulls cars off the stadium and into the
+-- WHY: Claimed Inglewood businesses with at least 3 spaces list event-day
+-- parking. It pulls cars off the stadium and into the
 -- community (less congestion) and puts guests on foot near local spots.
--- Owners "sign up like a business": a signed-in user adds their own lot, it
--- starts HIDDEN (approved=false) and only goes public once you approve it in
+-- The business owner submits their linked lot; it starts HIDDEN
+-- (approved=false) and only goes public once you approve it in
 -- the admin tool — same trust model as self-added businesses.
 --
 -- The walk/drive time to each venue is COMPUTED in the app from lat/lng +

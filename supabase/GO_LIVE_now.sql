@@ -12,11 +12,11 @@
 -- DO INGLEWOOD — Event-day Parking Marketplace
 -- Run in Supabase → SQL Editor → New query → Run (after the existing migrations).
 --
--- WHY: Lot owners — churches, small businesses, residents near the venues —
--- list their event-day parking. It pulls cars off the stadium and into the
+-- WHY: Claimed Inglewood businesses with at least 3 spaces list event-day
+-- parking. It pulls cars off the stadium and into the
 -- community (less congestion) and puts guests on foot near local spots.
--- Owners "sign up like a business": a signed-in user adds their own lot, it
--- starts HIDDEN (approved=false) and only goes public once you approve it in
+-- The business owner submits their linked lot; it starts HIDDEN
+-- (approved=false) and only goes public once you approve it in
 -- the admin tool — same trust model as self-added businesses.
 --
 -- The walk/drive time to each venue is COMPUTED in the app from lat/lng +
@@ -264,6 +264,28 @@ alter table di_parking add constraint di_parking_walk_nonnegative check (
 );
 revoke update (walk_minutes, walk_distance_meters, walk_venue, walk_verified_at, walk_source)
   on di_parking from authenticated, anon;
+
+-- ========== 35_business_parking_minimum.sql ==========
+
+alter table public.di_parking alter column business_id set not null;
+alter table public.di_parking alter column spots_total set not null;
+alter table public.di_parking drop constraint if exists di_parking_business_minimum;
+alter table public.di_parking add constraint di_parking_business_minimum check (spots_total >= 3);
+
+drop policy if exists di_parking_self_add on public.di_parking;
+create policy di_parking_self_add on public.di_parking for insert to authenticated
+  with check (
+    claimed_by = (select auth.uid()) and approved = false and is_active = true
+    and exists (select 1 from public.di_businesses b where b.id = business_id and b.claimed_by = (select auth.uid()) and b.approved = true)
+  );
+
+drop policy if exists di_parking_owner_update on public.di_parking;
+create policy di_parking_owner_update on public.di_parking for update to authenticated
+  using (claimed_by = (select auth.uid()))
+  with check (
+    claimed_by = (select auth.uid())
+    and exists (select 1 from public.di_businesses b where b.id = business_id and b.claimed_by = (select auth.uid()) and b.approved = true)
+  );
 
 -- ROLLBACK:
 --   alter table di_parking drop column if exists business_id;
